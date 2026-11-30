@@ -1,5 +1,7 @@
+import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/providers/AuthProvider';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router } from 'expo-router';
+import { Redirect } from 'expo-router';
 import { Controller, useForm, type SubmitHandler } from 'react-hook-form';
 import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Toast } from 'react-native-toast-notifications';
@@ -16,6 +18,12 @@ const authSchema = zod.object({
 });
 
 const Auth = () => {
+  const { session } = useAuth();
+
+  if (session) {
+    return <Redirect href='/' />;
+  }
+
   const { control, handleSubmit, formState } = useForm<FormValues>({
     resolver: zodResolver(authSchema),
     defaultValues: {
@@ -24,22 +32,42 @@ const Auth = () => {
     },
   });
 
-  const signIn: SubmitHandler<FormValues> = data => {
+  const signIn: SubmitHandler<FormValues> = async data => {
+    const { error } = await supabase.auth.signInWithPassword(data);
+
+    if (error) {
+      Toast.show(`Error signing in: ${error.message}`, {
+        type: 'error',
+        placement: 'center',
+        duration: 1500,
+      });
+      return;
+    }
+
     Toast.show('Signed in successfully', {
       type: 'success',
       placement: 'center',
       duration: 1500,
     });
-    router.replace('/');
   };
 
-  const signUp: SubmitHandler<FormValues> = data => {
+  const signUp: SubmitHandler<FormValues> = async data => {
+    const { error } = await supabase.auth.signUp(data);
+
+    if (error) {
+      Toast.show(`Error signing up: ${error.message}`, {
+        type: 'error',
+        placement: 'center',
+        duration: 1500,
+      });
+      return;
+    }
+
     Toast.show('Signed up successfully', {
       type: 'success',
       placement: 'center',
       duration: 1500,
     });
-    router.replace('/');
   };
 
   return (

@@ -1,11 +1,35 @@
+import { supabase } from '@/lib/supabase';
 import { useCartStore } from '@/store/cart-store';
 import { Lucide } from '@react-native-vector-icons/lucide';
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useToast } from 'react-native-toast-notifications';
 import Avatar from './Avatar';
 
 const Header = () => {
   const { getItemCount } = useCartStore();
+  const toast = useToast();
+
+  const handleSignOut = async () => {
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      toast.show(`Error signing in: ${error.message}`, {
+        type: 'error',
+        placement: 'center',
+        duration: 1500,
+      });
+      return;
+    }
+
+    toast.show('Signed out successfully', {
+      type: 'success',
+      placement: 'center',
+      duration: 1500,
+    });
+
+    router.replace('/auth');
+  };
 
   return (
     <View style={styles.container}>
@@ -30,7 +54,7 @@ const Header = () => {
             )}
           </Pressable>
         </Link>
-        <Pressable style={styles.signOutButton}>
+        <Pressable style={styles.signOutButton} onPress={handleSignOut}>
           {({ pressed }) => (
             <View>
               <Lucide name='log-out' size={25} color='red' style={{ opacity: pressed ? 0.5 : 1 }} />
