@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/providers/AuthProvider';
 import { useCartStore } from '@/store/cart-store';
 import { Lucide } from '@react-native-vector-icons/lucide';
 import { Link, router } from 'expo-router';
@@ -9,6 +10,17 @@ import Avatar from './Avatar';
 const Header = () => {
   const { getItemCount } = useCartStore();
   const toast = useToast();
+  const { user } = useAuth();
+
+  if (!user) {
+    toast.show('User not found. Please log in again.', {
+      type: 'error',
+      placement: 'center',
+      duration: 1500,
+    });
+    router.replace('/auth');
+    return null;
+  }
 
   const handleSignOut = async () => {
     const { error } = await supabase.auth.signOut();
@@ -34,7 +46,10 @@ const Header = () => {
   return (
     <View style={styles.container}>
       <View style={styles.headerLeft}>
-        <Avatar imageUrl='https://randomuser.me/api/portraits/men/1.jpg' username='John Doe' />
+        <Avatar
+          imageUrl={user?.avatar_url || 'https://randomuser.me/api/portraits/lego/1.jpg'}
+          username={user?.email || 'Anonymous'}
+        />
       </View>
       <View style={styles.headerRight}>
         <Link style={styles.cartContainer} href='/cart' asChild>

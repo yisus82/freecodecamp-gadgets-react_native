@@ -1,5 +1,6 @@
 import { Session } from '@supabase/supabase-js';
 import { createContext, PropsWithChildren, useContext, useEffect, useState } from 'react';
+import { Toast } from 'react-native-toast-notifications';
 import { supabase } from '../lib/supabase';
 
 type AuthData = {
@@ -45,7 +46,13 @@ const AuthProvider = ({ children }: PropsWithChildren) => {
           .single();
 
         if (error) {
-          console.error('error', error);
+          Toast.show(`Error fetching user data: ${error.message}`, {
+            type: 'error',
+            placement: 'center',
+            duration: 3000,
+          });
+          setUser(null);
+          setSession(null);
         } else {
           setUser(user);
         }
