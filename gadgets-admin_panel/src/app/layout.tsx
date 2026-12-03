@@ -23,8 +23,11 @@ const RootLayout = ({
 }: Readonly<{
   children: React.ReactNode;
 }>) => (
-  <html lang='en' className={cn('font-sans', geistSans.variable)}>
-    <body className={cn('font-mono', geistMono.variable)}>
+  <html
+    lang='en'
+    className={`${cn('font-sans', geistSans.variable)} ${cn('font-mono', geistMono.variable)}`}
+  >
+    <body>
       <main>{children}</main>
     </body>
   </html>
