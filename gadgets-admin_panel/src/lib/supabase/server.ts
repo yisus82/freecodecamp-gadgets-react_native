@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import type { Database } from './types';
 
-const createClient = async () => {
+export const createClient = async () => {
   const cookieStore = await cookies();
 
   return createServerClient<Database>(
@@ -28,5 +28,3 @@ const createClient = async () => {
     },
   );
 };
-
-export default createClient;

@@ -1,3 +1,4 @@
+import { Toaster } from '@/components/ui/sonner';
 import { cn } from '@/lib/utils';
 import '@/styles/globals.css';
 import type { Metadata } from 'next';
@@ -29,6 +30,17 @@ const RootLayout = ({
   >
     <body>
       <main>{children}</main>
+      <Toaster
+        position='top-center'
+        richColors
+        duration={3000}
+        theme='light'
+        toastOptions={{
+          classNames: {
+            toast: 'cn-toast',
+          },
+        }}
+      />
     </body>
   </html>
 );
